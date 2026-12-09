@@ -1,0 +1,11 @@
+dados/
+__pycache__/
+*.db
+*.db-wal
+*.db-shm
+secrets.h
+.env
+.env.*
+!.env.example
+.theia/
+*.pyc

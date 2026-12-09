@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F8F9">
+<title>Smart Bottle</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main class="app">
+
+  <!-- ============ HOJE ============ -->
+  <section id="tela-hoje" class="tela">
+    <header class="topo">
+      <div>
+        <div class="sub" id="data-hoje">&nbsp;</div>
+        <h1>Hoje</h1>
+      </div>
+      <div class="pill" data-status><span class="ponto"></span><span data-status-txt>Conectando…</span></div>
+    </header>
+
+    <div class="progresso">
+      <div class="anel">
+        <svg width="224" height="224" viewBox="0 0 224 224" role="img" aria-labelledby="anel-txt">
+          <title id="anel-txt">Progresso da meta diária</title>
+          <circle cx="112" cy="112" r="96" fill="none" stroke="#DCEAEE" stroke-width="16"></circle>
+          <circle id="anel-arco" cx="112" cy="112" r="96" fill="none" stroke="#0E6A85" stroke-width="16"
+                  stroke-linecap="round" stroke-dasharray="0 603.2" transform="rotate(-90 112 112)"></circle>
+        </svg>
+        <div class="anel-meio">
+          <div class="grande" id="total-hoje">0</div>
+          <div class="sub" id="meta-hoje">de 2.000 ml</div>
+        </div>
+      </div>
+      <div class="chips">
+        <span class="chip" id="chip-faltam">—</span>
+        <span class="chip alerta escondido" id="chip-lembrete">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span id="txt-lembrete"></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="card-ultimo" id="card-ultimo">
+      <div class="ult-esq">
+        <span class="ult-icone" aria-hidden="true">
+          <svg class="ic-gole" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c3.5 4.2 6 7.2 6 10.5a6 6 0 0 1-12 0c0-3.3 2.5-6.3 6-10.5z"/></svg>
+          <svg class="ic-descarte" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l3-3 9 9-3 3z"/><path d="M14 16c0 2 1.2 3.5 2.5 3.5S19 18 19 16c0-1.4-1.3-3-2.5-4.5C15.3 13 14 14.6 14 16z"/></svg>
+        </span>
+        <div class="ult-txt">
+          <span class="ult-rotulo" id="ug-rotulo">Nenhum gole hoje</span>
+          <span class="ult-valor"><span id="ug-ml">—</span> <span class="unid">ml</span></span>
+        </div>
+      </div>
+      <button type="button" class="btn-card escondido" id="btn-card">Foi descarte</button>
+    </div>
+    <p class="msg" id="msg-hoje" role="status"></p>
+
+    <div class="bloco">
+      <h2 class="titulo-sec">Registros</h2>
+      <ul class="lista" id="lista-eventos"></ul>
+    </div>
+
+    <!-- folha para informar quanto foi descartado -->
+    <dialog id="folha-descarte" class="folha" aria-labelledby="folha-tit">
+      <form id="form-descarte" method="dialog" novalidate>
+        <h2 id="folha-tit">Quanto foi descartado?</h2>
+        <p class="sub">Sai da soma de hoje, a partir do gole mais recente.</p>
+        <div class="campo">
+          <input id="inp-descarte" type="number" inputmode="numeric" min="1" max="2000" step="1" required
+                 aria-label="Mililitros descartados">
+          <span class="sufixo">ml</span>
+        </div>
+        <p class="msg erro" id="msg-folha" role="status"></p>
+        <div class="linha-botoes">
+          <button type="button" class="btn-sec" id="btn-folha-cancelar">Cancelar</button>
+          <button type="submit" class="btn-pri" id="btn-folha-ok" value="ok">Registrar</button>
+        </div>
+      </form>
+    </dialog>
+  </section>
+
+  <!-- ============ HISTÓRICO ============ -->
+  <section id="tela-historico" class="tela escondido">
+   <div id="hist-semana" class="pilha">
+    <header class="topo">
+      <div><div class="sub">últimos 7 dias · toque num dia</div><h1>Histórico</h1></div>
+    </header>
+
+    <div class="cartao grafico">
+      <div class="area-barras">
+        <div class="linha-meta" id="linha-meta"><span id="rotulo-meta">meta</span></div>
+        <div class="barras" id="barras-semana"></div>
+      </div>
+      <div class="eixo-dias" id="eixo-dias"></div>
+    </div>
+
+    <div class="grade2">
+      <div class="cartao stat"><span class="sub">Média</span><span class="num" id="media">—</span></div>
+      <div class="cartao stat"><span class="sub">Na meta</span><span class="num" id="dias-meta">—</span></div>
+    </div>
+
+    <div class="cartao escuro tres-dias">
+      <div class="stat">
+        <span class="sub-claro">Últimos 3 dias</span>
+        <span class="num" id="media3">—</span>
+      </div>
+      <span class="chip-claro escondido" id="media3-delta"></span>
+    </div>
+
+    <div class="legenda">
+      <span><i class="cor meta"></i>bateu a meta</span>
+      <span><i class="cor abaixo"></i>abaixo</span>
+    </div>
+   </div>
+
+   <!-- detalhe de um dia (abre ao tocar numa barra) -->
+   <div id="hist-dia" class="pilha escondido">
+    <header class="topo">
+      <div>
+        <button type="button" class="voltar" id="btn-voltar-semana">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          Semana
+        </button>
+        <h1 id="dia-titulo">—</h1>
+      </div>
+      <span class="chip" id="dia-total">—</span>
+    </header>
+
+    <div class="cartao grafico">
+      <div class="linha-tit">
+        <h2 class="titulo-graf">Nível da garrafa</h2>
+        <span class="sub">ml ao longo do dia</span>
+      </div>
+      <div class="legenda compacta">
+        <span><i class="cor ponto gole"></i>gole</span>
+        <span><i class="cor ponto descarte"></i>descarte</span>
+        <span><i class="cor ponto reab"></i>reabasteceu</span>
+      </div>
+      <p class="leitura" id="leitura-geral" aria-live="polite">Toque no gráfico para ver cada movimento.</p>
+      <div class="graf" id="graf-geral"></div>
+      <div class="totais">
+        <div class="caixa"><span class="sub"><i class="cor ponto gole"></i>Consumo</span><span class="valor" id="tot-consumo">—</span></div>
+        <div class="caixa"><span class="sub"><i class="cor ponto descarte"></i>Descarte</span><span class="valor" id="tot-descarte">—</span></div>
+        <div class="caixa"><span class="sub"><i class="cor ponto reab"></i>Reabastecido</span><span class="valor" id="tot-reab">—</span></div>
+      </div>
+    </div>
+
+    <div class="cartao grafico">
+      <div class="linha-tit">
+        <h2 class="titulo-graf">Consumo</h2>
+        <span class="sub">acumulado no dia</span>
+      </div>
+      <p class="leitura" id="leitura-consumo" aria-live="polite">Toque no gráfico para ver cada gole.</p>
+      <div class="graf" id="graf-consumo"></div>
+    </div>
+
+    <div class="bloco">
+      <h2 class="titulo-sec">Ações do dia</h2>
+      <ul class="lista" id="dia-lista"></ul>
+    </div>
+   </div>
+  </section>
+
+  <!-- ============ GARRAFA ============ -->
+  <section id="tela-garrafa" class="tela escondido">
+    <header class="topo">
+      <div><div class="sub">Smart Bottle</div><h1>Garrafa</h1></div>
+      <div class="pill" data-status><span class="ponto"></span><span data-status-txt>Conectando…</span></div>
+    </header>
+
+    <div class="cartao escuro nivel">
+      <div class="garrafa-desenho" role="img" id="g-desenho" aria-label="Nível da garrafa">
+        <div class="agua" id="g-agua"></div>
+      </div>
+      <div class="stat">
+        <span class="sub-claro">Na garrafa</span>
+        <span class="num grande-m"><span id="g-peso">—</span> <span class="unid">ml</span></span>
+        <span class="sub-claro" id="g-estado">sem dados</span>
+      </div>
+    </div>
+
+    <!-- só no modo --simular: ajusta a água da garrafa simulada -->
+    <div class="cartao linha escondido" id="sim-nivel">
+      <div class="stat">
+        <span class="rot">Nível simulado</span>
+        <span class="sub">100 ml por toque</span>
+      </div>
+      <div class="botoes">
+        <button type="button" class="quadrado" id="sim-menos" aria-label="Tirar 100 ml da garrafa simulada">−</button>
+        <button type="button" class="quadrado" id="sim-mais" aria-label="Pôr 100 ml na garrafa simulada">+</button>
+        <button type="button" class="mini forte alto" id="sim-encher">Encher</button>
+      </div>
+    </div>
+
+    <div class="cartao linha">
+      <div class="stat">
+        <span class="sub">Meta diária</span>
+        <span class="num"><span id="g-meta">—</span> <span class="unid">ml</span></span>
+      </div>
+      <div class="botoes">
+        <button type="button" class="quadrado" id="meta-menos" aria-label="Diminuir meta em 250 ml">−</button>
+        <button type="button" class="quadrado" id="meta-mais" aria-label="Aumentar meta em 250 ml">+</button>
+      </div>
+    </div>
+
+    <div class="cartao linha">
+      <div class="com-icone">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E6A85" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <div class="stat">
+          <span class="rot">Notificações</span>
+          <span class="sub" id="notif-sub">—</span>
+        </div>
+      </div>
+      <button type="button" class="switch" id="sw-notif" role="switch" aria-checked="false" aria-label="Notificações"><span></span></button>
+    </div>
+
+    <div class="cartao">
+      <div class="linha">
+        <div class="com-icone">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E6A85" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg>
+          <div class="stat">
+            <span class="rot">Conexão</span>
+            <span class="sub" id="g-conexao">—</span>
+          </div>
+        </div>
+        <button type="button" class="seta" id="btn-detalhes" aria-expanded="false" aria-controls="conexao-detalhes"
+                aria-label="Detalhes da conexão">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <dl class="tabela escondido" id="conexao-detalhes">
+        <div><dt>Modo</dt><dd id="g-modo">—</dd></div>
+        <div><dt>Broker</dt><dd id="g-mqtt">—</dd></div>
+        <div><dt>Leituras recebidas</dt><dd id="g-recebidas">—</dd></div>
+        <div><dt>Mensagens descartadas</dt><dd id="g-descartadas">—</dd></div>
+        <div><dt>Inclinação</dt><dd id="g-incl">—</dd></div>
+      </dl>
+    </div>
+
+    <div class="rodape-garrafa">
+      <button type="button" class="btn-contorno" id="btn-tara">Zerar balança</button>
+      <span class="sub centro" id="motivo-tara">com a garrafa vazia e parada na base</span>
+      <p class="msg centro" id="msg-garrafa" role="status"></p>
+    </div>
+  </section>
+
+  <nav class="abas" aria-label="Telas">
+    <a href="#hoje" data-tela="hoje">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3.5 4.2 6 7.2 6 10.5a6 6 0 0 1-12 0c0-3.3 2.5-6.3 6-10.5z"/></svg>
+      <span>Hoje</span>
+    </a>
+    <a href="#historico" data-tela="historico">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>
+      <span>Histórico</span>
+    </a>
+    <a href="#garrafa" data-tela="garrafa">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4v3l2 2.5V20a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V8.5L10 6V3z"/><path d="M8 13h8"/></svg>
+      <span>Garrafa</span>
+    </a>
+  </nav>
+</main>
+</body>
+</html>
